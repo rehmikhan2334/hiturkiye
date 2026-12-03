@@ -15,7 +15,7 @@
     <link href="https://cdn.jsdelivr.net/npm/remixicon@4.3.0/fonts/remixicon.css" rel="stylesheet">
     <link href="https://unpkg.com/aos@2.3.4/dist/aos.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" rel="stylesheet">
-    <link href="{{ asset('css/app.css') }}?v=1.0" rel="stylesheet">
+    <link href="/css/app.css?v=1.1" rel="stylesheet">
     @stack('styles')
 </head>
 <body class="page-@yield('page', 'default')">
@@ -40,7 +40,7 @@
 
     <script src="https://unpkg.com/aos@2.3.4/dist/aos.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
-    <script src="{{ asset('js/app.js') }}?v=1.0"></script>
+    <script src="/js/app.js?v=1.1"></script>
     @stack('scripts')
 </body>
 </html>
