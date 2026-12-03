@@ -32,13 +32,13 @@ class PageController extends Controller
         ]);
 
         // Demo: here you can send an email or store the enquiry in the database.
-        return back()->with('success', 'Thank you! Your message has been sent. Our team will reply within 24 hours.');
+        return back()->with('success', __('Thank you! Your message has been sent. Our team will reply within 24 hours.'));
     }
 
     public function newsletter(Request $request)
     {
         $request->validate(['email' => 'required|email']);
 
-        return back()->with('success', 'You are subscribed to the Türkiye briefing!');
+        return back()->with('success', __('You are subscribed to the Türkiye briefing!'));
     }
 }

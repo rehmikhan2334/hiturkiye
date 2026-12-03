@@ -6,7 +6,7 @@
     <div class="page-hero__overlay"></div>
     <div class="container page-hero__inner">
         <nav class="crumbs" data-aos="fade-down">
-            <a href="{{ route('home') }}"><i class="ri-home-5-line"></i> Home</a>
+            <a href="{{ route('home') }}"><i class="ri-home-5-line"></i> {{ __('Home') }}</a>
             <i class="ri-arrow-right-s-line"></i>
             <span>{{ $crumb ?? strip_tags($title) }}</span>
         </nav>

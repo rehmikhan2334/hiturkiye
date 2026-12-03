@@ -6,7 +6,7 @@
         <span class="city-card__region">{{ $c['region'] }}</span>
         <h3>{{ $c['name'] }}</h3>
         <p>{{ $c['tagline'] }}</p>
-        <span class="city-card__count"><i class="ri-store-2-line"></i> {{ number_format($c['providers']) }} providers</span>
+        <span class="city-card__count"><i class="ri-store-2-line"></i> {{ __(':count providers', ['count' => number_format($c['providers'])]) }}</span>
     </div>
     <span class="city-card__arrow"><i class="ri-arrow-right-up-line"></i></span>
 </a>

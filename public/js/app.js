@@ -67,6 +67,13 @@
         window.addEventListener('resize', () => window.innerWidth > 1080 && toggleMenu(false));
     }
 
+    /* ---------- Language dropdown (click for touch devices) ---------- */
+    const lang = $('[data-lang]');
+    if (lang) {
+        $('.lang__btn', lang).addEventListener('click', (e) => { e.stopPropagation(); lang.classList.toggle('is-open'); });
+        document.addEventListener('click', () => lang.classList.remove('is-open'));
+    }
+
     /* ---------- Hero slideshow ---------- */
     const slides = $$('.hero__slide');
     const dots = $$('#heroDots button');
@@ -91,8 +98,9 @@
 
     /* ---------- Rotating word ---------- */
     const rotator = $('#rotator');
-    if (rotator) {
-        const words = ['today?', 'this week?', 'with travel?', 'with health?', 'with investing?'];
+    if (rotator && rotator.dataset.words) {
+        let words = ['today?'];
+        try { words = JSON.parse(rotator.dataset.words || '[]'); } catch (e) { /* keep default */ }
         let w = 0;
         setInterval(() => {
             w = (w + 1) % words.length;
@@ -103,13 +111,9 @@
     /* ---------- Typing placeholder ---------- */
     const heroSearch = $('#heroSearch');
     if (heroSearch) {
-        const phrases = [
-            'Family hotel in Trabzon with a lake view…',
-            'Arabic-speaking dentist in Istanbul…',
-            'Apartment for investment in Antalya…',
-            'Romantic weekend in Cappadocia…',
-            'Hair transplant clinic with hotel included…',
-        ];
+        let phrases = [];
+        try { phrases = JSON.parse(heroSearch.dataset.phrases || '[]'); } catch (e) { /* none */ }
+        if (!phrases.length) phrases = [heroSearch.getAttribute('placeholder') || ''];
         let p = 0, c = 0, deleting = false;
         const tick = () => {
             if (document.activeElement === heroSearch || heroSearch.value) { setTimeout(tick, 800); return; }
@@ -172,6 +176,7 @@
     /* ---------- Testimonials slider ---------- */
     if (window.Swiper && $('.testimonials')) {
         new Swiper('.testimonials', {
+            dir: document.documentElement.dir === 'rtl' ? 'rtl' : 'ltr',
             slidesPerView: 1,
             spaceBetween: 24,
             loop: true,

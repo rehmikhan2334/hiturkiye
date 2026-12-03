@@ -3,7 +3,7 @@
 <article class="card event-card tilt" data-aos="fade-up" data-aos-delay="{{ $delay }}" data-type="{{ $e['type'] }}">
     <a href="{{ route('events.show', $e['slug']) }}" class="card__media">
         <x-img :src="$e['image']" :alt="$e['title']" />
-        <div class="date-chip"><strong>{{ $d->format('d') }}</strong><span>{{ $d->format('M') }}</span></div>
+        <div class="date-chip"><strong>{{ $d->format('d') }}</strong><span>{{ $d->translatedFormat('M') }}</span></div>
         <span class="badge badge--type">{{ $e['type'] }}</span>
     </a>
     <div class="card__body">
@@ -12,7 +12,7 @@
         <p class="card__text">{{ $e['description'] }}</p>
         <div class="card__foot">
             <span class="price">{{ $e['price'] }}</span>
-            <a href="{{ route('events.show', $e['slug']) }}" class="card__link">Details <i class="ri-arrow-right-line"></i></a>
+            <a href="{{ route('events.show', $e['slug']) }}" class="card__link">{{ __('Details') }} <i class="ri-arrow-right-line"></i></a>
         </div>
     </div>
 </article>

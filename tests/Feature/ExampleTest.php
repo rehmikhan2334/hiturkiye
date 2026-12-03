@@ -2,18 +2,29 @@
 
 namespace Tests\Feature;
 
-// use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class ExampleTest extends TestCase
 {
-    /**
-     * A basic test example.
-     */
-    public function test_the_application_returns_a_successful_response(): void
+    public function test_root_redirects_to_a_language(): void
     {
-        $response = $this->get('/');
+        $this->get('/')->assertRedirect();
+    }
 
-        $response->assertStatus(200);
+    public function test_every_page_loads_in_every_language(): void
+    {
+        $pages = ['', '/explore', '/services', '/cities', '/cities/istanbul', '/events', '/events/istanbul-jazz-festival',
+            '/offers', '/providers/bosphorus-pearl-hotel', '/about', '/faq', '/contact', '/account/login', '/account/register'];
+
+        foreach (array_keys(config('locales.supported')) as $locale) {
+            foreach ($pages as $page) {
+                $this->get('/'.$locale.$page)->assertOk();
+            }
+        }
+    }
+
+    public function test_arabic_is_right_to_left(): void
+    {
+        $this->get('/ar')->assertSee('dir="rtl"', false);
     }
 }
