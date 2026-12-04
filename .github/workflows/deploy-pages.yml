@@ -54,13 +54,16 @@ jobs:
                --reject-regex '(/contact$|/newsletter$|\?)' \
                http://127.0.0.1:8000/en http://127.0.0.1:8000/tr http://127.0.0.1:8000/ar || true
           cd ..
+          # CSS, JS, images and favicon from /public (links with ?v= are kept as full URLs)
+          rsync -a --exclude 'index.php' --exclude '.htaccess' public/ site/
           # Root page sends visitors to the English home page
           printf '%s\n' '<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0; url=en.html"><title>HiTurkiye</title><a href="en.html">HiTurkiye</a>' > site/index.html
           # Any link still pointing at the build server goes to the live preview instead
           grep -rl "http://127.0.0.1:8000" site | xargs -r sed -i 's#http://127.0.0.1:8000#https://rehmikhan2334.github.io/hiturkiye#g'
           touch site/.nojekyll
           echo "Pages saved:"; find site -name '*.html' | wc -l
-          find site -name '*.html' | sort | head -80
+          ls -la site site/css site/js
+          grep -o 'hiturkiye/css/app.css[^"]*' site/en.html | head -2
 
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
