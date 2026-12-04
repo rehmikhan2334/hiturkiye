@@ -1,0 +1,78 @@
+name: Deploy static preview to GitHub Pages
+
+# Runs the Laravel site on GitHub's server, saves every page as HTML,
+# and publishes the result to https://rehmikhan2334.github.io/hiturkiye/
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: mbstring, intl, pdo_sqlite, sqlite3
+          tools: composer:v2
+
+      - name: Install dependencies
+        run: composer install --no-dev --optimize-autoloader --no-interaction
+
+      - name: Prepare Laravel
+        run: |
+          cp .env.example .env
+          sed -i 's/^APP_ENV=.*/APP_ENV=production/; s/^APP_DEBUG=.*/APP_DEBUG=false/; s#^APP_URL=.*#APP_URL=http://127.0.0.1:8000#' .env
+          php artisan key:generate --force
+          mkdir -p database && touch database/database.sqlite
+          php artisan migrate --force || true
+
+      - name: Start the site
+        run: |
+          php artisan serve --host=127.0.0.1 --port=8000 > /tmp/serve.log 2>&1 &
+          for i in $(seq 1 30); do curl -s -o /dev/null http://127.0.0.1:8000/en && break; sleep 1; done
+          curl -s -o /dev/null -w "Home page status: %{http_code}\n" http://127.0.0.1:8000/en
+
+      - name: Save every page as HTML
+        run: |
+          mkdir -p site && cd site
+          wget --mirror --page-requisites --adjust-extension --convert-links \
+               --no-host-directories -e robots=off --restrict-file-names=windows \
+               --reject-regex '(/contact$|/newsletter$|\?)' \
+               http://127.0.0.1:8000/en http://127.0.0.1:8000/tr http://127.0.0.1:8000/ar || true
+          cd ..
+          # Root page sends visitors to the English home page
+          printf '%s\n' '<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0; url=en.html"><title>HiTurkiye</title><a href="en.html">HiTurkiye</a>' > site/index.html
+          # Any link still pointing at the build server goes to the live preview instead
+          grep -rl "http://127.0.0.1:8000" site | xargs -r sed -i 's#http://127.0.0.1:8000#https://rehmikhan2334.github.io/hiturkiye#g'
+          touch site/.nojekyll
+          echo "Pages saved:"; find site -name '*.html' | wc -l
+          cat /tmp/serve.log | tail -20
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
