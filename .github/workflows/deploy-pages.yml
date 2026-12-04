@@ -35,7 +35,7 @@ jobs:
       - name: Prepare Laravel
         run: |
           cp .env.example .env
-          sed -i 's/^APP_ENV=.*/APP_ENV=production/; s/^APP_DEBUG=.*/APP_DEBUG=false/; s#^APP_URL=.*#APP_URL=http://127.0.0.1:8000#' .env
+          sed -i 's/^APP_ENV=.*/APP_ENV=local/; s/^APP_DEBUG=.*/APP_DEBUG=false/; s#^APP_URL=.*#APP_URL=http://127.0.0.1:8000#' .env
           php artisan key:generate --force
           mkdir -p database && touch database/database.sqlite
           php artisan migrate --force || true
@@ -60,9 +60,7 @@ jobs:
           grep -rl "http://127.0.0.1:8000" site | xargs -r sed -i 's#http://127.0.0.1:8000#https://rehmikhan2334.github.io/hiturkiye#g'
           touch site/.nojekyll
           echo "Pages saved:"; find site -name '*.html' | wc -l
-          echo "--- links in en page ---"; curl -s http://127.0.0.1:8000/en | grep -oE 'href="[^"]*"' | sort -u | head -60
-          echo "--- headers ---"; curl -sI http://127.0.0.1:8000/en | head -20
-          cat /tmp/serve.log | tail -20
+          find site -name '*.html' | sort | head -80
 
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
