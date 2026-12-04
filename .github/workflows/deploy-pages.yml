@@ -49,21 +49,20 @@ jobs:
       - name: Save every page as HTML
         run: |
           mkdir -p site && cd site
-          wget --mirror --page-requisites --adjust-extension --convert-links \
-               --no-host-directories -e robots=off --restrict-file-names=windows \
+          # Pages are saved as en/contact.html etc.; links stay clean (/en/contact)
+          wget --mirror --adjust-extension --no-host-directories -e robots=off \
                --reject-regex '(/newsletter$|\?)' \
                http://127.0.0.1:8000/en http://127.0.0.1:8000/tr http://127.0.0.1:8000/ar || true
           cd ..
-          # CSS, JS, images and favicon from /public (links with ?v= are kept as full URLs)
+          # CSS, JS, images and favicon from /public
           rsync -a --exclude 'index.php' --exclude '.htaccess' public/ site/
           # Root page sends visitors to the English home page
-          printf '%s\n' '<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0; url=en.html"><title>HiTurkiye</title><a href="en.html">HiTurkiye</a>' > site/index.html
-          # Any link still pointing at the build server goes to the live preview instead
-          grep -rl "http://127.0.0.1:8000" site | xargs -r sed -i 's#http://127.0.0.1:8000#https://rehmikhan2334.github.io/hiturkiye#g'
+          printf '%s\n' '<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0; url=/hiturkiye/en"><title>HiTurkiye</title><a href="/hiturkiye/en">HiTurkiye</a>' > site/index.html
+          # Point links at the live preview address (clean URLs, no .html)
+          find site -name '*.html' -print0 | xargs -0 perl -pi -e 's#http://127\.0\.0\.1:8000#https://rehmikhan2334.github.io/hiturkiye#g; s#((?:href|src|action)=")/(?!/|hiturkiye/)#$1/hiturkiye/#g'
           touch site/.nojekyll
           echo "Pages saved:"; find site -name '*.html' | wc -l
-          ls -la site site/css site/js
-          grep -o 'hiturkiye/css/app.css[^"]*' site/en.html | head -2
+          echo "--- sample links ---"; grep -oE '(href|src)="[^"]*"' site/en.html | grep -E 'hiturkiye' | sort -u | head -15
 
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
