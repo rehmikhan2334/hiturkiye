@@ -51,7 +51,7 @@ jobs:
           mkdir -p site && cd site
           wget --mirror --page-requisites --adjust-extension --convert-links \
                --no-host-directories -e robots=off --restrict-file-names=windows \
-               --reject-regex '(/contact$|/newsletter$|\?)' \
+               --reject-regex '(/newsletter$|\?)' \
                http://127.0.0.1:8000/en http://127.0.0.1:8000/tr http://127.0.0.1:8000/ar || true
           cd ..
           # CSS, JS, images and favicon from /public (links with ?v= are kept as full URLs)
